@@ -1,4 +1,3 @@
-
 package com.example.mortgage_los.model;
 
 import java.math.BigDecimal;
@@ -9,6 +8,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -22,12 +22,19 @@ public class Loan {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotBlank(message = "Borrower name is required")
     @Column(name = "borrower_name")
     private String borrowerName;
 
+    @NotNull(message = "Interest rate is required")
+    @DecimalMin(value = "0.0",
+            message = "Interest rate cannot be negative")
+    @DecimalMax(value = "100.0",
+            message = "Interest rate cannot exceed 100")
     @Column(name = "interest_rate")
     private BigDecimal interestRate;
 
+    @NotNull(message = "Loan amount is required")
     @DecimalMin(value = "0.01",
             message = "Loan amount must be greater than zero")
     @Column(name = "loan_amount")
