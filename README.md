@@ -2,6 +2,12 @@
 
 A RESTful backend application built with **Java, Spring Boot, Spring Data JPA, and MySQL** to manage mortgage loan applications. The application provides APIs to create, retrieve, and update loan application statuses, with request validation and centralized exception handling.
 
+## Project Overview
+
+The Mortgage Loan Origination System (LOS) is a backend application designed to manage mortgage loan applications, from submission to status tracking.
+
+This project demonstrates Java backend development, REST API design, relational database integration, and Maven-based build management.
+
 ## Features
 
 - Create mortgage loan applications
@@ -18,58 +24,61 @@ A RESTful backend application built with **Java, Spring Boot, Spring Data JPA, a
 
 | Technology | Purpose |
 |---|---|
-| Java 17 | Programming language and compilation target |
-| Spring Boot | Application framework |
+| Java | Programming language |
+| Spring Boot | Backend application framework |
 | Spring Web | REST API development |
 | Spring Data JPA | Database access |
-| Hibernate | ORM and entity mapping |
+| Hibernate | Object-relational mapping |
 | MySQL | Relational database |
 | Maven | Build and dependency management |
 | Git and GitHub | Version control and source code hosting |
+| Visual Studio Code | Development environment |
 
 ## Project Structure
 
 ```text
 mortgage-los/
 ├── src/
-│   └── main/
-│       ├── java/
-│       │   └── com/example/mortgage_los/
-│       │       ├── MortgageLosApplication.java
-│       │       ├── controller/
-│       │       │   └── LoanController.java
-│       │       ├── model/
-│       │       │   └── Loan.java
-│       │       ├── repository/
-│       │       │   └── LoanRepository.java
-│       │       └── exception/
-│       │           ├── LoanNotFoundException.java
-│       │           └── GlobalExceptionHandler.java
-│       └── resources/
-│           └── application.properties
+│   ├── main/
+│   │   ├── java/
+│   │   │   └── com/example/mortgage_los/
+│   │   │       ├── MortgageLosApplication.java
+│   │   │       ├── controller/
+│   │   │       │   └── LoanController.java
+│   │   │       ├── model/
+│   │   │       │   └── Loan.java
+│   │   │       ├── repository/
+│   │   │       │   └── LoanRepository.java
+│   │   │       └── exception/
+│   │   │           ├── LoanNotFoundException.java
+│   │   │           └── GlobalExceptionHandler.java
+│   │   └── resources/
+│   │       └── application.properties
+│   └── test/
 ├── .gitignore
 ├── mvnw
-├── mvnw.cmd
 ├── pom.xml
 └── README.md
 ```
 
+*Note: Adjust the package names and file tree to match the actual files in your repository.*
+
 ## Prerequisites
 
-Install or configure the following:
+Install or configure:
 
-- JDK 17 or a compatible JDK for the project's configured Java release
+- JDK compatible with the Java version specified in `pom.xml`
 - MySQL Server
 - Visual Studio Code or another Java IDE
 - Git
 
-The project includes the Maven Wrapper, so a separate Maven installation is generally not required.
+The project includes the Maven Wrapper (`mvnw`), so a separate Maven installation is generally not required.
 
 ## Database Configuration
 
 ### 1. Create the database
 
-Open MySQL and execute:
+Open your MySQL client and execute:
 
 ```sql
 CREATE DATABASE mortgage_los;
@@ -77,39 +86,41 @@ CREATE DATABASE mortgage_los;
 
 ### 2. Configure the database connection
 
-Open `src/main/resources/application.properties` and configure the following properties. Preserve any other settings already present in your project.
+Open `src/main/resources/application.properties`. Configure the relevant properties while preserving other settings already in your project.
 
 ```properties
 spring.datasource.url=jdbc:mysql://localhost:3306/mortgage_los
-spring.datasource.username=root
+spring.datasource.username=${DB_USERNAME:root}
 spring.datasource.password=${DB_PASSWORD}
 
 spring.jpa.hibernate.ddl-auto=update
 spring.jpa.show-sql=true
-spring.jpa.database-platform=org.hibernate.dialect.MySQLDialect
 
 server.port=8080
 ```
 
-Replace `root` with your MySQL username if necessary.
+These settings assume a local MySQL server and a compatible MySQL JDBC driver.
 
-**Security:** Keep your actual database password out of source code and GitHub. The `${DB_PASSWORD}` setting reads the password from an environment variable.
+**Security:** Do not commit database passwords, production credentials, or sensitive borrower data to GitHub.
 
-### 3. Set the database password on macOS
+### 3. Configure environment variables on macOS
 
-In the Terminal where you will start the application, run:
+In the Terminal where you will run the application, execute:
 
 ```bash
+export DB_USERNAME=root
 read -s "DB_PASSWORD?Enter your MySQL password: "
 export DB_PASSWORD
 echo
 ```
 
-Enter your MySQL password when prompted. The password will not be displayed as you type.
+Enter your actual MySQL password when prompted. It will not appear on the screen.
+
+If your MySQL username is different, replace `root` with your configured username.
 
 ## Build and Run the Application
 
-Navigate to the project directory:
+Navigate to your project directory. If your project is inside Downloads:
 
 ```bash
 cd ~/Downloads/mortgage-los
@@ -127,24 +138,24 @@ Run the application:
 ./mvnw spring-boot:run
 ```
 
-Wait until the Spring Boot application reports that it has started. Keep this Terminal open while testing the API.
+Keep the Terminal open while testing the API. The examples below assume the application uses port `8080`.
 
-The base URL is:
+Base URL:
 
-```text
-http://localhost:8080
-```
+`http://localhost:8080`
 
 ## REST API Endpoints
 
 Base path: `/api/loans`
 
-| Method | Endpoint | Description | Expected response |
-|---|---|---|---|
-| GET | `/api/loans` | Retrieve all loans | 200 OK |
-| GET | `/api/loans/{id}` | Retrieve a loan by ID | 200 OK |
-| POST | `/api/loans` | Create a loan | 201 Created |
-| PATCH | `/api/loans/{id}/status` | Update a loan status | 200 OK |
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/loans` | Retrieve all loans |
+| GET | `/api/loans/{id}` | Retrieve a loan by ID |
+| POST | `/api/loans` | Create a loan |
+| PATCH | `/api/loans/{id}/status` | Update a loan status |
+
+Confirm the endpoint paths and response codes against your implementation before publishing them as verified behavior.
 
 ### 1. Retrieve all loans
 
@@ -152,23 +163,7 @@ Base path: `/api/loans`
 curl -i http://localhost:8080/api/loans
 ```
 
-Example response:
-
-```json
-[
-  {
-    "id": 1,
-    "applicantName": "Rahul Kumar",
-    "borrowerName": null,
-    "loanAmount": 250000.00,
-    "interestRate": null,
-    "termInYears": 30,
-    "status": "APPROVED"
-  }
-]
-```
-
-The response contains the loans currently stored in your database. Your actual records may differ.
+The response should contain the loan records currently stored in your database.
 
 ### 2. Retrieve a loan by ID
 
@@ -178,15 +173,7 @@ curl -i http://localhost:8080/api/loans/1
 
 Replace `1` with an existing loan ID.
 
-If the requested loan does not exist, the application returns HTTP `404 Not Found`.
-
-Example error response:
-
-```json
-{
-  "error": "Loan not found: 999"
-}
-```
+If your application implements the documented exception handling, a nonexistent ID should return HTTP `404 Not Found`.
 
 ### 3. Create a loan
 
@@ -200,19 +187,13 @@ curl -i -X POST http://localhost:8080/api/loans \
   }'
 ```
 
-The application assigns `PENDING` as the default status when no status is provided.
+This example assumes the API accepts `applicantName`, `loanAmount`, and `termInYears`. Include a `status` field if your implementation requires it.
 
-A successful request returns HTTP `201 Created` with the saved loan record.
+If your controller returns `201 Created`, a successful request should return that status and the created loan record.
 
 ### 4. Update a loan status
 
-The supported statuses are:
-
-- `PENDING`
-- `APPROVED`
-- `REJECTED`
-
-Example:
+Example request:
 
 ```bash
 curl -i -X PATCH http://localhost:8080/api/loans/1/status \
@@ -222,15 +203,15 @@ curl -i -X PATCH http://localhost:8080/api/loans/1/status \
   }'
 ```
 
-Replace `1` with the ID of the loan you want to update.
+Replace `1` with the loan ID you want to update.
 
-A successful request returns HTTP `200 OK` with the updated record.
+The example assumes the API accepts `PENDING`, `APPROVED`, and `REJECTED` as valid statuses. Verify these values against your code.
 
 ## Validation and Error Handling
 
-The application validates loan data before saving it.
+The application can validate loan requests before saving them, depending on the validation rules implemented in the project.
 
-For example, try submitting invalid data:
+Example invalid request:
 
 ```bash
 curl -i -X POST http://localhost:8080/api/loans \
@@ -242,48 +223,42 @@ curl -i -X POST http://localhost:8080/api/loans \
   }'
 ```
 
-Expected response: HTTP `400 Bad Request`.
+If request validation is configured, invalid data should return HTTP `400 Bad Request`.
 
-Example validation errors:
-
-```json
-{
-  "applicantName": "Applicant name is required",
-  "loanAmount": "Loan amount must be greater than zero",
-  "termInYears": "Loan term must be greater than zero"
-}
-```
-
-The `GlobalExceptionHandler` centralizes handling for loan-not-found and request-validation exceptions.
+If `GlobalExceptionHandler` is implemented, it can centralize error responses for validation failures and missing loan records.
 
 ## Testing
 
-The following checks have been performed during development:
+Run the project compilation check:
 
-- Retrieve all loans with `GET /api/loans` — HTTP 200
-- Submit invalid loan data — HTTP 400
-- Retrieve a nonexistent loan — HTTP 404
-- Update a loan status — HTTP 200
-- Compile the project with `./mvnw clean compile` — BUILD SUCCESS
+```bash
+./mvnw clean compile
+```
 
-Run these checks again against your current application if you make changes.
+Run the automated tests:
+
+```bash
+./mvnw test
+```
+
+Manually test the GET, POST, and PATCH endpoints using `curl`.
+
+Record test results only after running the relevant commands and requests successfully.
 
 ## GitHub Repository
 
-Source code: https://github.com/NPKollappaDev/mortgage-los
+Source code: [Mortgage LOS on GitHub](https://github.com/NPKollappaDev/mortgage-los)
 
 ## Future Enhancements
 
-Potential improvements for future versions include:
-
-- Add service-layer separation between controllers and repositories
 - Add automated unit and integration tests
-- Add loan status transition rules and business validations
-- Add pagination and search for loan applications
+- Introduce a service layer if not already implemented
+- Add pagination and loan search
+- Implement loan status transition rules
 - Add authentication and role-based authorization
-- Add API documentation with OpenAPI/Swagger
-- Add Docker support for the application and database
-- Add CI/CD using GitHub Actions
+- Document APIs with OpenAPI/Swagger
+- Add Docker support
+- Configure CI/CD with GitHub Actions
 
 ## Author
 
