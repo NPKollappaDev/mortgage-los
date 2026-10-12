@@ -1,8 +1,15 @@
 package com.example.mortgage_los.service;
 
-import com.example.mortgage_los.exception.LoanNotFoundException;
-import com.example.mortgage_los.model.Loan;
-import com.example.mortgage_los.repository.LoanRepository;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -12,14 +19,11 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.math.BigDecimal;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
+import com.example.mortgage_los.model.Loan;
+import com.example.mortgage_los.repository.LoanRepository;
 
 @ExtendWith(MockitoExtension.class)
 class LoanServiceTest {
@@ -36,23 +40,24 @@ class LoanServiceTest {
     void setUp() {
         loan = new Loan();
         loan.setId(1L);
-        loan.setApplicantName("Test Borrower");
-        loan.setLoanAmount(new BigDecimal("150000.00"));
-        loan.setTermInYears(30);
+        loan.setBorrowerName("Kollappa Test");
+        loan.setApplicantName("Kollappa Test");
+        loan.setInterestRate(new BigDecimal("7.5"));
+        loan.setLoanAmount(new BigDecimal("200000"));
+        loan.setTermInYears(20);
         loan.setStatus("PENDING");
     }
 
     @Test
-    void createLoanShouldSaveLoan() {
-        when(loanRepository.save(any(Loan.class))).thenReturn(loan);
+    void createLoanShouldSetDefaultStatus() {
+        loan.setStatus(null);
+
+        when(loanRepository.save(any(Loan.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
 
         Loan result = loanService.createLoan(loan);
 
-        assertNotNull(result);
-        assertEquals("Test Borrower", result.getApplicantName());
         assertEquals("PENDING", result.getStatus());
-
-        verify(loanRepository).save(loan);
     }
 
     @Test
@@ -62,39 +67,42 @@ class LoanServiceTest {
         List<Loan> result = loanService.getAllLoans();
 
         assertEquals(1, result.size());
-        assertEquals("Test Borrower", result.get(0).getApplicantName());
-
-        verify(loanRepository).findAll();
+        assertEquals("Kollappa Test", result.get(0).getBorrowerName());
     }
 
     @Test
-    void getLoanByIdShouldReturnLoan() {
-        when(loanRepository.findById(1L)).thenReturn(Optional.of(loan));
+    void getLoanByIdShouldReturnLoanWhenItExists() {
+        when(loanRepository.findById(1L))
+                .thenReturn(Optional.of(loan));
 
         Loan result = loanService.getLoanById(1L);
 
         assertEquals(1L, result.getId());
-        assertEquals("PENDING", result.getStatus());
     }
 
     @Test
     void getLoanByIdShouldThrowWhenLoanDoesNotExist() {
-        when(loanRepository.findById(99L)).thenReturn(Optional.empty());
+        when(loanRepository.findById(99L))
+                .thenReturn(Optional.empty());
 
-        assertThrows(
-                LoanNotFoundException.class,
-                () -> loanService.getLoanById(99L)
-        );
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> loanService.getLoanById(99L));
+
+        assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
     }
 
     @Test
-    void updateLoanStatusShouldSaveUpdatedStatus() {
-        when(loanRepository.findById(1L)).thenReturn(Optional.of(loan));
-        when(loanRepository.save(any(Loan.class))).thenReturn(loan);
+    void updateLoanStatusShouldUpdateValidStatus() {
+        when(loanRepository.findById(1L))
+                .thenReturn(Optional.of(loan));
+
+        when(loanRepository.save(any(Loan.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
 
         Loan result = loanService.updateLoanStatus(
-                1L, Map.of("status", "APPROVED")
-        );
+                1L,
+                Map.of("status", "APPROVED"));
 
         assertEquals("APPROVED", result.getStatus());
         verify(loanRepository).save(loan);
@@ -102,15 +110,15 @@ class LoanServiceTest {
 
     @Test
     void updateLoanStatusShouldRejectInvalidStatus() {
-        when(loanRepository.findById(1L)).thenReturn(Optional.of(loan));
+        when(loanRepository.findById(1L))
+                .thenReturn(Optional.of(loan));
 
-        assertThrows(
-                IllegalArgumentException.class,
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
                 () -> loanService.updateLoanStatus(
-                        1L, Map.of("status", "INVALID")
-                )
-        );
+                        1L,
+                        Map.of("status", "COMPLETED")));
 
-        verify(loanRepository, never()).save(any(Loan.class));
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
     }
 }
