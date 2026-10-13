@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.example.mortgage_los.exception.LoanNotFoundException;
 import com.example.mortgage_los.model.Loan;
 import com.example.mortgage_los.repository.LoanRepository;
 
@@ -52,9 +53,7 @@ public class LoanService {
     // 3. Get a loan by ID
     public Loan getLoanById(Long id) {
         return loanRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Loan not found with ID: " + id));
+                .orElseThrow(() -> new LoanNotFoundException(id));
     }
 
     // 4. Update loan status

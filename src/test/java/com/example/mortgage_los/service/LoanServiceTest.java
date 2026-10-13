@@ -24,6 +24,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.example.mortgage_los.model.Loan;
 import com.example.mortgage_los.repository.LoanRepository;
+import com.example.mortgage_los.exception.LoanNotFoundException;
 
 @ExtendWith(MockitoExtension.class)
 class LoanServiceTest {
@@ -85,11 +86,11 @@ class LoanServiceTest {
         when(loanRepository.findById(99L))
                 .thenReturn(Optional.empty());
 
-        ResponseStatusException exception = assertThrows(
-                ResponseStatusException.class,
+        LoanNotFoundException exception = assertThrows(
+                LoanNotFoundException.class,
                 () -> loanService.getLoanById(99L));
 
-        assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
+        assertEquals("Loan not found: 99", exception.getMessage());
     }
 
     @Test
