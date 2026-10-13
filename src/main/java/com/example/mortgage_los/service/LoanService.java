@@ -1,3 +1,4 @@
+
 package com.example.mortgage_los.service;
 
 import java.util.List;
@@ -19,21 +20,36 @@ public class LoanService {
         this.loanRepository = loanRepository;
     }
 
-    // Create a new loan
+    // 1. Create a new loan
     public Loan createLoan(Loan loan) {
+
+        // Copy borrower name from applicant name when missing
+        if (loan.getBorrowerName() == null
+                || loan.getBorrowerName().isBlank()) {
+            loan.setBorrowerName(loan.getApplicantName());
+        }
+
+        // Copy applicant name from borrower name when missing
+        if (loan.getApplicantName() == null
+                || loan.getApplicantName().isBlank()) {
+            loan.setApplicantName(loan.getBorrowerName());
+        }
+
+        // Set default status when missing
         if (loan.getStatus() == null || loan.getStatus().isBlank()) {
             loan.setStatus("PENDING");
         }
 
+        // Save loan to database
         return loanRepository.save(loan);
     }
 
-    // Get all loans
+    // 2. Get all loans
     public List<Loan> getAllLoans() {
         return loanRepository.findAll();
     }
 
-    // Get a loan by ID
+    // 3. Get a loan by ID
     public Loan getLoanById(Long id) {
         return loanRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
@@ -41,8 +57,11 @@ public class LoanService {
                         "Loan not found with ID: " + id));
     }
 
-    // Update loan status
-    public Loan updateLoanStatus(Long id, Map<String, String> request) {
+    // 4. Update loan status
+    public Loan updateLoanStatus(
+            Long id,
+            Map<String, String> request) {
+
         if (request == null
                 || request.get("status") == null
                 || request.get("status").isBlank()) {
@@ -52,12 +71,17 @@ public class LoanService {
         }
 
         Loan loan = getLoanById(id);
-        String status = request.get("status").trim().toUpperCase();
 
-        if (!List.of("PENDING", "APPROVED", "REJECTED").contains(status)) {
+        String status = request.get("status")
+                .trim()
+                .toUpperCase();
+
+        if (!List.of("PENDING", "APPROVED", "REJECTED")
+                .contains(status)) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Invalid status. Allowed values: PENDING, APPROVED, REJECTED");
+                    "Invalid status. Allowed values: "
+                            + "PENDING, APPROVED, REJECTED");
         }
 
         loan.setStatus(status);
