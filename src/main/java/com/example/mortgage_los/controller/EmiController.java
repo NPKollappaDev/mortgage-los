@@ -28,19 +28,35 @@ public class EmiController {
             @RequestParam double annualInterestRate,
             @RequestParam int termInYears) {
 
-        if (principal <= 0 || annualInterestRate < 0 || termInYears <= 0) {
+        if (!Double.isFinite(principal)
+                || !Double.isFinite(annualInterestRate)
+                || principal <= 0
+                || annualInterestRate < 0
+                || annualInterestRate > 100
+                || termInYears <= 0
+                || termInYears > 50) {
+
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Principal and term must be positive; interest rate cannot be negative");
+                    "Principal must be positive, interest rate must be 0-100, and term must be 1-50 years");
         }
 
-        double emi = emiCalculator.calculateEMI(
+        double monthlyEMI = emiCalculator.calculateEMI(
                 principal, annualInterestRate, termInYears);
 
+        double totalRepayment = monthlyEMI * termInYears * 12;
+        double totalInterest = totalRepayment - principal;
+
         return Map.of(
-                "principal", principal,
+                "principal", round(principal),
                 "annualInterestRate", annualInterestRate,
                 "termInYears", termInYears,
-                "monthlyEMI", Math.round(emi * 100.0) / 100.0);
+                "monthlyEMI", round(monthlyEMI),
+                "totalRepayment", round(totalRepayment),
+                "totalInterest", round(totalInterest));
+    }
+
+    private double round(double amount) {
+        return Math.round(amount * 100.0) / 100.0;
     }
 }
