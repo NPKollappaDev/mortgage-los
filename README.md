@@ -1,21 +1,21 @@
 # Mortgage Loan Origination System (Mortgage LOS)
 
-A Java backend application built with Spring Boot, Spring Data JPA, and MySQL to manage mortgage loan applications. This project demonstrates REST API development, database integration, input validation, automated testing, and Git-based version control.
+A Java backend application built with Spring Boot, Spring Data JPA, and MySQL to manage mortgage loan applications. This project demonstrates REST API development, database integration, input validation, exception handling, automated testing, and Git-based version control.
 
 ## Features
 
 - Create mortgage loan applications
-- Retrieve all loans or a loan by ID
+- Retrieve all loans or retrieve a loan by ID
 - Update loan application status
 - Paginate and sort loan records
 - Search by borrower name
-- Filter by loan status
+- Filter loan records by status
 - Combine borrower-name search and status filtering
 - Calculate monthly EMI, total repayment, and total interest
 - Validate loan and EMI calculator inputs
-- Handle missing records and invalid requests
+- Return JSON error responses for supported exception types
 - Persist loan data using MySQL and Spring Data JPA
-- Explore REST APIs through Swagger/OpenAPI
+- Explore REST APIs through Swagger UI
 
 ## Technology Stack
 
@@ -27,7 +27,7 @@ A Java backend application built with Spring Boot, Spring Data JPA, and MySQL to
 | Spring Data JPA | Database access |
 | Hibernate | Object-relational mapping |
 | MySQL 8.4 | Relational database |
-| Maven | Build and dependency management |
+| Maven 3.10.0 | Build and dependency management |
 | JUnit and Spring Boot Test | Automated testing |
 | Mockito | Mocking dependencies in tests |
 | Swagger/OpenAPI | API documentation |
@@ -59,7 +59,7 @@ mortgage-los/
 
 - JDK 17 or a compatible newer JDK
 - MySQL Server
-- Maven 3.10 or compatible version
+- Maven 3.10.0 or a compatible version
 - Git
 - Visual Studio Code or another Java IDE
 
@@ -71,7 +71,7 @@ Create the database in MySQL:
 CREATE DATABASE mortgage_los;
 ```
 
-Configure the application to use the local database:
+Configure `src/main/resources/application.properties`:
 
 ```properties
 spring.datasource.url=jdbc:mysql://localhost:3306/mortgage_los
@@ -83,11 +83,11 @@ spring.jpa.database-platform=org.hibernate.dialect.MySQLDialect
 server.port=8080
 ```
 
-Keep database credentials outside source control. Never commit passwords, `.env` files containing secrets, database dumps, or real borrower information.
+Keep database credentials outside source control. Never commit passwords, secret files, database dumps, or real borrower information.
 
 ### Configure the database password on macOS
 
-In the Terminal session where you will run the application or tests:
+In the Terminal session where you will run the application or tests, enter:
 
 ```bash
 read -s "DB_PASSWORD?Enter your MySQL root password: "
@@ -95,26 +95,28 @@ export DB_PASSWORD
 echo
 ```
 
-Enter your password when prompted. It will not appear on screen.
+Enter your password at the prompt. The password will not appear on screen.
+
+The environment variable must be set in the same Terminal session used to run Maven.
 
 ## Build and Test
 
-Navigate to the project directory:
+Navigate to your project directory:
 
 ```bash
 cd ~/Downloads/mortgage-los
 ```
 
-Compile the project:
+Run the Maven commands using the configured Maven installation:
 
 ```bash
-mvn clean compile
+$HOME/tools/apache-maven-3.10.0/bin/mvn clean compile
 ```
 
 Run the automated tests:
 
 ```bash
-mvn clean test
+$HOME/tools/apache-maven-3.10.0/bin/mvn clean test
 ```
 
 A successful build ends with:
@@ -123,19 +125,11 @@ A successful build ends with:
 BUILD SUCCESS
 ```
 
-**Verified test result:** 14 tests run, 0 failures, 0 errors, and 0 skipped in the latest reported run.
-
-Database-backed tests require MySQL to be running and `DB_PASSWORD` to be configured in the same Terminal session.
+Database-backed tests require MySQL to be running and `DB_PASSWORD` to be configured when required by the test configuration.
 
 ## Run the Application
 
-After configuring MySQL and the password, start the application:
-
-```bash
-mvn spring-boot:run
-```
-
-If Maven is not on your PATH on macOS, use the Maven installation configured on your machine:
+After configuring MySQL and the database password, start the application:
 
 ```bash
 $HOME/tools/apache-maven-3.10.0/bin/mvn spring-boot:run
@@ -143,7 +137,7 @@ $HOME/tools/apache-maven-3.10.0/bin/mvn spring-boot:run
 
 The application is configured to listen on port `8080`.
 
-Base URL: `http://localhost:8080`
+Base URL: http://localhost:8080
 
 Keep the application running while testing APIs from another Terminal window or Swagger UI.
 
@@ -160,7 +154,7 @@ Base path: `/api/loans`
 | POST | `/api/loans` | Create a loan |
 | PATCH | `/api/loans/{id}/status` | Update loan status |
 
-The loan-list endpoint supports pagination, sorting, borrower-name search, and status filtering. Refer to the controller for the exact query parameter names and defaults.
+The loan-list endpoint supports pagination, sorting, borrower-name search, and status filtering. Refer to the controller for supported query parameters, defaults, and allowed values.
 
 ### EMI Calculator API
 
@@ -186,7 +180,17 @@ The response includes:
 - `totalRepayment`
 - `totalInterest`
 
-The calculator validates its inputs. Based on the current implementation, the annual interest rate is limited to 0–100 and the term to 1–50 years.
+The calculator validates its inputs. The current implementation accepts a positive principal, an annual interest rate from 0 to 100, and a term from 1 to 50 years.
+
+### Error Handling
+
+The application includes centralized exception handling for:
+
+- Loan records that cannot be found
+- Bean Validation failures
+- Invalid requests raised through `ResponseStatusException`
+
+For example, an invalid EMI request with a principal of zero returns HTTP `400 Bad Request` with a JSON error message.
 
 ## Swagger UI
 
@@ -198,22 +202,19 @@ Use Swagger UI to inspect API operations and send test requests from your browse
 
 ## Testing
 
-The project includes controller, service, and application-context tests, including EMI calculation and loan-service scenarios.
-
-Run all tests:
+Run the full test suite with:
 
 ```bash
-mvn clean test
+$HOME/tools/apache-maven-3.10.0/bin/mvn clean test
 ```
 
-Test the running application against MySQL separately when verifying database behavior.
+The project includes tests for service behavior, exception handling, and application startup. The latest test run reported by the developer was successful (`BUILD SUCCESS`).
 
 ## Future Enhancements
 
-- Consistent global API error responses
 - Authentication and role-based authorization
-- Loan workflow and status-transition rules
-- Additional integration tests
+- More comprehensive loan workflow and status-transition rules
+- Additional API integration tests
 - Docker support
 - Continuous integration with GitHub Actions
 - Cloud deployment
