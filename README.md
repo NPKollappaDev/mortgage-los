@@ -1,21 +1,21 @@
 # Mortgage Loan Origination System (Mortgage LOS)
 
-A Java backend project built with Spring Boot, Spring Data JPA, and MySQL to manage mortgage loan applications. The project demonstrates REST API development, database integration, input validation, automated testing, and Git-based version control.
+A Java backend application built with Spring Boot, Spring Data JPA, and MySQL to manage mortgage loan applications. This project demonstrates REST API development, database integration, input validation, automated testing, and Git-based version control.
 
 ## Features
 
-- Create and retrieve mortgage loan applications
-- Retrieve a loan by ID
-- Update loan status
-- Pagination and sorting for loan records
-- Search loans by borrower name
-- Filter loans by status
+- Create mortgage loan applications
+- Retrieve all loans or a loan by ID
+- Update loan application status
+- Paginate and sort loan records
+- Search by borrower name
+- Filter by loan status
 - Combine borrower-name search and status filtering
 - Calculate monthly EMI, total repayment, and total interest
-- Validate EMI calculator inputs
-- Handle missing loan records and invalid requests
+- Validate loan and EMI calculator inputs
+- Handle missing records and invalid requests
 - Persist loan data using MySQL and Spring Data JPA
-- Document REST APIs with Swagger/OpenAPI
+- Explore REST APIs through Swagger/OpenAPI
 
 ## Technology Stack
 
@@ -23,10 +23,10 @@ A Java backend project built with Spring Boot, Spring Data JPA, and MySQL to man
 |---|---|
 | Java 17 language compatibility | Application development |
 | Spring Boot 4.1.1 | Backend framework |
-| Spring Web MVC | REST APIs |
+| Spring Web MVC | REST API development |
 | Spring Data JPA | Database access |
 | Hibernate | Object-relational mapping |
-| MySQL | Relational database |
+| MySQL 8.4 | Relational database |
 | Maven | Build and dependency management |
 | JUnit and Spring Boot Test | Automated testing |
 | Mockito | Mocking dependencies in tests |
@@ -57,21 +57,21 @@ mortgage-los/
 
 ## Prerequisites
 
-- JDK 17 or a compatible JDK
+- JDK 17 or a compatible newer JDK
 - MySQL Server
-- Maven
+- Maven 3.10 or compatible version
 - Git
 - Visual Studio Code or another Java IDE
 
 ## Database Configuration
 
-Create the database using your MySQL client:
+Create the database in MySQL:
 
 ```sql
 CREATE DATABASE mortgage_los;
 ```
 
-The application uses this local database connection:
+Configure the application to use the local database:
 
 ```properties
 spring.datasource.url=jdbc:mysql://localhost:3306/mortgage_los
@@ -83,26 +83,29 @@ spring.jpa.database-platform=org.hibernate.dialect.MySQLDialect
 server.port=8080
 ```
 
-Keep your actual database password outside source control. Never commit passwords or real borrower information to GitHub.
+Keep database credentials outside source control. Never commit passwords, `.env` files containing secrets, database dumps, or real borrower information.
 
-On macOS, set the password in the Terminal session where you will run the application or tests:
+### Configure the database password on macOS
+
+In the Terminal session where you will run the application or tests:
 
 ```bash
 read -s "DB_PASSWORD?Enter your MySQL root password: "
 export DB_PASSWORD
+echo
 ```
 
-The password is hidden while you type. Do not put the password in this README or in a committed configuration file.
+Enter your password when prompted. It will not appear on screen.
 
 ## Build and Test
 
-Open Terminal and navigate to the project:
+Navigate to the project directory:
 
 ```bash
 cd ~/Downloads/mortgage-los
 ```
 
-Compile the application:
+Compile the project:
 
 ```bash
 mvn clean compile
@@ -114,31 +117,35 @@ Run the automated tests:
 mvn clean test
 ```
 
-A successful Maven build ends with:
+A successful build ends with:
 
 ```text
 BUILD SUCCESS
 ```
 
-Database-backed tests may require MySQL to be running and `DB_PASSWORD` to be configured in the same Terminal session.
+**Verified test result:** 14 tests run, 0 failures, 0 errors, and 0 skipped in the latest reported run.
+
+Database-backed tests require MySQL to be running and `DB_PASSWORD` to be configured in the same Terminal session.
 
 ## Run the Application
 
-After configuring MySQL and the password, run:
+After configuring MySQL and the password, start the application:
 
 ```bash
 mvn spring-boot:run
 ```
 
-The application listens on port 8080, according to the current configuration.
+If Maven is not on your PATH on macOS, use the Maven installation configured on your machine:
 
-Base URL:
-
-```text
-http://localhost:8080
+```bash
+$HOME/tools/apache-maven-3.10.0/bin/mvn spring-boot:run
 ```
 
-Keep the application running while testing endpoints. Use another Terminal window or Swagger UI to send requests.
+The application is configured to listen on port `8080`.
+
+Base URL: `http://localhost:8080`
+
+Keep the application running while testing APIs from another Terminal window or Swagger UI.
 
 ## REST API Endpoints
 
@@ -153,7 +160,7 @@ Base path: `/api/loans`
 | POST | `/api/loans` | Create a loan |
 | PATCH | `/api/loans/{id}/status` | Update loan status |
 
-The loan-list API supports pagination, sorting, borrower-name search, and status filtering. Check the controller for the exact query parameter names and defaults.
+The loan-list endpoint supports pagination, sorting, borrower-name search, and status filtering. Refer to the controller for the exact query parameter names and defaults.
 
 ### EMI Calculator API
 
@@ -179,19 +186,19 @@ The response includes:
 - `totalRepayment`
 - `totalInterest`
 
-The calculator validates the principal, annual interest rate, and loan term. The current controller accepts a positive principal, an interest rate from 0 to 100, and a term from 1 to 50 years.
+The calculator validates its inputs. Based on the current implementation, the annual interest rate is limited to 0–100 and the term to 1–50 years.
 
 ## Swagger UI
 
 With the application running, open:
 
-http://localhost:8080/swagger-ui/index.html
+[Swagger UI](http://localhost:8080/swagger-ui/index.html)
 
-Swagger UI lets you inspect the API operations and send test requests from your browser.
+Use Swagger UI to inspect API operations and send test requests from your browser.
 
 ## Testing
 
-The project includes automated service and controller tests, including EMI calculation and validation scenarios.
+The project includes controller, service, and application-context tests, including EMI calculation and loan-service scenarios.
 
 Run all tests:
 
@@ -199,21 +206,21 @@ Run all tests:
 mvn clean test
 ```
 
-Also test the running application against MySQL before describing its database behavior as verified.
+Test the running application against MySQL separately when verifying database behavior.
+
+## Future Enhancements
+
+- Consistent global API error responses
+- Authentication and role-based authorization
+- Loan workflow and status-transition rules
+- Additional integration tests
+- Docker support
+- Continuous integration with GitHub Actions
+- Cloud deployment
 
 ## GitHub Repository
 
 [Mortgage LOS — GitHub](https://github.com/NPKollappaDev/mortgage-los)
-
-## Future Enhancements
-
-- Global, consistent API error response format
-- Authentication and role-based authorization
-- Additional loan workflow and status-transition rules
-- More integration tests
-- Docker support
-- Continuous integration with GitHub Actions
-- Deployment to a cloud platform
 
 ## Author
 
