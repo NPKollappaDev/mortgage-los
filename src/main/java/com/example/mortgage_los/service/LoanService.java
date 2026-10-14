@@ -24,24 +24,33 @@ public class LoanService {
     // 1. Create a new loan
     public Loan createLoan(Loan loan) {
 
-        // Copy borrower name from applicant name when missing
         if (loan.getBorrowerName() == null
                 || loan.getBorrowerName().isBlank()) {
             loan.setBorrowerName(loan.getApplicantName());
         }
 
-        // Copy applicant name from borrower name when missing
         if (loan.getApplicantName() == null
                 || loan.getApplicantName().isBlank()) {
             loan.setApplicantName(loan.getBorrowerName());
         }
 
-        // Set default status when missing
+        // Default missing status to PENDING
         if (loan.getStatus() == null || loan.getStatus().isBlank()) {
             loan.setStatus("PENDING");
+        } else {
+            String status = loan.getStatus().trim().toUpperCase();
+
+            if (!List.of("PENDING", "APPROVED", "REJECTED")
+                    .contains(status)) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Invalid status. Allowed values: "
+                                + "PENDING, APPROVED, REJECTED");
+            }
+
+            loan.setStatus(status);
         }
 
-        // Save loan to database
         return loanRepository.save(loan);
     }
 
@@ -84,7 +93,6 @@ public class LoanService {
         }
 
         loan.setStatus(status);
-
         return loanRepository.save(loan);
     }
 }
