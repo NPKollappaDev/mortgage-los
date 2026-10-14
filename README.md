@@ -102,13 +102,13 @@ cd ~/Downloads/mortgage-los
 Compile the project:
 
 ```bash
-$HOME/tools/apache-maven-3.10.0/bin/mvn clean compile
+./mvnw clean compile
 ```
 
 Run the automated tests:
 
 ```bash
-$HOME/tools/apache-maven-3.10.0/bin/mvn clean test
+./mvnw clean test
 ```
 
 A successful build ends with:
@@ -123,7 +123,7 @@ Database-backed tests require MySQL to be running and `DB_PASSWORD` to be config
 After configuring MySQL and the database password, start the application:
 
 ```bash id="yuw7ws"
-$HOME/tools/apache-maven-3.10.0/bin/mvn spring-boot:run
+./mvnw spring-boot:run
 ```
 
 The application listens on port `8080`.
@@ -194,7 +194,7 @@ Use Swagger UI to inspect API operations and send test requests from your browse
 Run the full test suite with:
 
 ```bash
-$HOME/tools/apache-maven-3.10.0/bin/mvn clean test
+./mvnw clean test
 ```
 
 The project includes tests for service behavior, exception handling, and application startup. The latest test run reported by the developer was successful (`BUILD SUCCESS`).
