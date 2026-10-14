@@ -1,9 +1,7 @@
 # Mortgage Loan Origination System (Mortgage LOS)
-
 A Java backend application built with Spring Boot, Spring Data JPA, and MySQL to manage mortgage loan applications. This project demonstrates REST API development, database integration, input validation, exception handling, automated testing, and Git-based version control.
 
 ## Features
-
 - Create mortgage loan applications
 - Retrieve all loans or retrieve a loan by ID
 - Update loan application status
@@ -18,7 +16,6 @@ A Java backend application built with Spring Boot, Spring Data JPA, and MySQL to
 - Explore REST APIs through Swagger UI
 
 ## Technology Stack
-
 | Technology | Purpose |
 |---|---|
 | Java 17 language compatibility | Application development |
@@ -35,7 +32,6 @@ A Java backend application built with Spring Boot, Spring Data JPA, and MySQL to
 | Visual Studio Code | Development environment |
 
 ## Project Structure
-
 ```text
 mortgage-los/
 ├── src/
@@ -56,7 +52,6 @@ mortgage-los/
 ```
 
 ## Prerequisites
-
 - JDK 17 or a compatible newer JDK
 - MySQL Server
 - Maven 3.10.0 or a compatible version
@@ -64,7 +59,6 @@ mortgage-los/
 - Visual Studio Code or another Java IDE
 
 ## Database Configuration
-
 Create the database in MySQL:
 
 ```sql
@@ -86,7 +80,6 @@ server.port=8080
 Keep database credentials outside source control. Never commit passwords, secret files, database dumps, or real borrower information.
 
 ### Configure the database password on macOS
-
 In the Terminal session where you will run the application or tests, enter:
 
 ```bash
@@ -100,14 +93,13 @@ Enter your password at the prompt. The password will not appear on screen.
 The environment variable must be set in the same Terminal session used to run Maven.
 
 ## Build and Test
-
 Navigate to your project directory:
 
 ```bash
 cd ~/Downloads/mortgage-los
 ```
 
-Run the Maven commands using the configured Maven installation:
+Compile the project:
 
 ```bash
 $HOME/tools/apache-maven-3.10.0/bin/mvn clean compile
@@ -128,21 +120,19 @@ BUILD SUCCESS
 Database-backed tests require MySQL to be running and `DB_PASSWORD` to be configured when required by the test configuration.
 
 ## Run the Application
-
 After configuring MySQL and the database password, start the application:
 
-```bash
+```bash id="yuw7ws"
 $HOME/tools/apache-maven-3.10.0/bin/mvn spring-boot:run
 ```
 
-The application is configured to listen on port `8080`.
+The application listens on port `8080`.
 
 Base URL: http://localhost:8080
 
 Keep the application running while testing APIs from another Terminal window or Swagger UI.
 
 ## REST API Endpoints
-
 ### Loan APIs
 
 Base path: `/api/loans`
@@ -183,7 +173,6 @@ The response includes:
 The calculator validates its inputs. The current implementation accepts a positive principal, an annual interest rate from 0 to 100, and a term from 1 to 50 years.
 
 ### Error Handling
-
 The application includes centralized exception handling for:
 
 - Loan records that cannot be found
@@ -196,7 +185,7 @@ For example, an invalid EMI request with a principal of zero returns HTTP `400 B
 
 With the application running, open:
 
-[Swagger UI](http://localhost:8080/swagger-ui/index.html)
+http://localhost:8080/swagger-ui/index.html
 
 Use Swagger UI to inspect API operations and send test requests from your browser.
 
@@ -221,7 +210,7 @@ The project includes tests for service behavior, exception handling, and applica
 
 ## GitHub Repository
 
-[Mortgage LOS — GitHub](https://github.com/NPKollappaDev/mortgage-los)
+https://github.com/NPKollappaDev/mortgage-los
 
 ## Author
 
