@@ -4,3 +4,6 @@ target/
 startup.log
 startup-error.log
 .vscode/
+
+# Local configuration backups
+src/main/resources/application.properties.backup
