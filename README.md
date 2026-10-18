@@ -132,6 +132,56 @@ Base URL: http://localhost:8080
 
 Keep the application running while testing APIs from another Terminal window or Swagger UI.
 
+## Run with Docker
+
+### Prerequisites
+- Docker Desktop installed and running.
+- Docker Compose available through `docker compose`.
+
+### Start the application
+
+The project includes a `Dockerfile`, `compose.yaml`, and a Docker-specific Spring configuration.
+
+1. Create a local `.env` file in the project root. Keep credentials private and do not commit this file to GitHub.
+
+   Required variables:
+   - `DB_NAME`
+   - `DB_USER`
+   - `DB_PASSWORD`
+   - `MYSQL_ROOT_PASSWORD`
+
+2. Build and start the application and MySQL database:
+
+   ```bash
+   docker compose up --build -d
+   ```
+
+3. Check container status:
+
+   ```bash
+   docker compose ps
+   ```
+
+4. View application logs:
+
+   ```bash
+   docker compose logs app
+   ```
+
+5. Open [Swagger UI](http://localhost:8080/swagger-ui/index.html).
+
+   Loan API base path: `/api/loans`
+
+### Stop the application
+
+```bash
+docker compose down
+```
+
+MySQL data persists in a named Docker volume when containers are stopped or removed. To delete the volume and its data, run `docker compose down -v`. This deletion is destructive.
+
+Keep `.env` and all credentials out of source control. Use synthetic data for development and demonstrations.
+
 ## REST API Endpoints
 ### Loan APIs
 
@@ -204,7 +254,6 @@ The project includes tests for service behavior, exception handling, and applica
 - Authentication and role-based authorization
 - More comprehensive loan workflow and status-transition rules
 - Additional API integration tests
-- Docker support
 - Continuous integration with GitHub Actions
 - Cloud deployment
 

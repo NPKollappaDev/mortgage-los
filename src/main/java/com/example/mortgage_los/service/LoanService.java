@@ -23,6 +23,8 @@ public class LoanService {
 
     // 1. Create a new loan
     public Loan createLoan(Loan loan) {
+        // Ensure the database generates a new ID when creating a loan.
+        loan.setId(null);
 
         if (loan.getBorrowerName() == null
                 || loan.getBorrowerName().isBlank()) {
