@@ -1,7 +1,9 @@
 # Mortgage Loan Origination System (Mortgage LOS)
+
 A Java backend application built with Spring Boot, Spring Data JPA, and MySQL to manage mortgage loan applications. This project demonstrates REST API development, database integration, input validation, exception handling, automated testing, and Git-based version control.
 
 ## Features
+
 - Create mortgage loan applications
 - Retrieve all loans or retrieve a loan by ID
 - Update loan application status
@@ -16,6 +18,7 @@ A Java backend application built with Spring Boot, Spring Data JPA, and MySQL to
 - Explore REST APIs through Swagger UI
 
 ## Technology Stack
+
 | Technology | Purpose |
 |---|---|
 | Java 17 language compatibility | Application development |
@@ -32,6 +35,7 @@ A Java backend application built with Spring Boot, Spring Data JPA, and MySQL to
 | Visual Studio Code | Development environment |
 
 ## Project Structure
+
 ```text
 mortgage-los/
 ├── src/
@@ -52,6 +56,7 @@ mortgage-los/
 ```
 
 ## Prerequisites
+
 - JDK 17 or a compatible newer JDK
 - MySQL Server
 - Maven 3.10.0 or a compatible version
@@ -59,6 +64,7 @@ mortgage-los/
 - Visual Studio Code or another Java IDE
 
 ## Database Configuration
+
 Create the database in MySQL:
 
 ```sql
@@ -80,6 +86,7 @@ server.port=8080
 Keep database credentials outside source control. Never commit passwords, secret files, database dumps, or real borrower information.
 
 ### Configure the database password on macOS
+
 In the Terminal session where you will run the application or tests, enter:
 
 ```bash
@@ -93,6 +100,7 @@ Enter your password at the prompt. The password will not appear on screen.
 The environment variable must be set in the same Terminal session used to run Maven.
 
 ## Build and Test
+
 Navigate to your project directory:
 
 ```bash
@@ -120,9 +128,10 @@ BUILD SUCCESS
 Database-backed tests require MySQL to be running and `DB_PASSWORD` to be configured when required by the test configuration.
 
 ## Run the Application
+
 After configuring MySQL and the database password, start the application:
 
-```bash id="yuw7ws"
+```bash
 ./mvnw spring-boot:run
 ```
 
@@ -135,6 +144,7 @@ Keep the application running while testing APIs from another Terminal window or 
 ## Run with Docker
 
 ### Prerequisites
+
 - Docker Desktop installed and running.
 - Docker Compose available through `docker compose`.
 
@@ -170,7 +180,7 @@ The project includes a `Dockerfile`, `compose.yaml`, and a Docker-specific Sprin
 
 5. Open [Swagger UI](http://localhost:8080/swagger-ui/index.html).
 
-   Loan API base path: `/api/loans`
+Loan API base path: `/api/loans`
 
 ### Stop the application
 
@@ -182,7 +192,37 @@ MySQL data persists in a named Docker volume when containers are stopped or remo
 
 Keep `.env` and all credentials out of source control. Use synthetic data for development and demonstrations.
 
+## Production Deployment
+
+The backend is deployed on Render.
+
+- **Production base URL:** https://mortgage-los.onrender.com
+- **Loan API:** https://mortgage-los.onrender.com/api/loans
+- **Swagger UI:** https://mortgage-los.onrender.com/swagger-ui/index.html
+- **OpenAPI specification:** https://mortgage-los.onrender.com/v3/api-docs
+
+The production loan-list endpoint has been verified to return HTTP 200 with paginated JSON data. The Swagger UI and OpenAPI specification have also been verified to return HTTP 200.
+
+**Note:** Opening the production base URL may display a Spring Boot Whitelabel 404 page because no homepage is mapped to `/`. Use the Loan API endpoint or Swagger UI to interact with the application.
+
+### Example production requests
+
+Retrieve all loans:
+
+```bash
+curl -i https://mortgage-los.onrender.com/api/loans
+```
+
+Retrieve a loan by ID:
+
+```bash
+curl -i https://mortgage-los.onrender.com/api/loans/60001
+```
+
+These examples use synthetic development data. Replace the loan ID with an existing record when testing.
+
 ## REST API Endpoints
+
 ### Loan APIs
 
 Base path: `/api/loans`
@@ -223,6 +263,7 @@ The response includes:
 The calculator validates its inputs. The current implementation accepts a positive principal, an annual interest rate from 0 to 100, and a term from 1 to 50 years.
 
 ### Error Handling
+
 The application includes centralized exception handling for:
 
 - Loan records that cannot be found
@@ -233,11 +274,15 @@ For example, an invalid EMI request with a principal of zero returns HTTP `400 B
 
 ## Swagger UI
 
-With the application running, open:
+With the application running locally, open:
 
 http://localhost:8080/swagger-ui/index.html
 
-Use Swagger UI to inspect API operations and send test requests from your browser.
+For the deployed backend, open:
+
+https://mortgage-los.onrender.com/swagger-ui/index.html
+
+Use Swagger UI to inspect API operations and send test requests.
 
 ## Testing
 
@@ -247,7 +292,7 @@ Run the full test suite with:
 ./mvnw clean test
 ```
 
-The project includes tests for service behavior, exception handling, and application startup. The latest test run reported by the developer was successful (`BUILD SUCCESS`).
+The project includes tests for service behavior, exception handling, and application startup. The latest test run reported by the developer was successful (`BUILD SUCCESS`). Run the test command above again to verify the current version.
 
 ## Future Enhancements
 
@@ -255,7 +300,7 @@ The project includes tests for service behavior, exception handling, and applica
 - More comprehensive loan workflow and status-transition rules
 - Additional API integration tests
 - Continuous integration with GitHub Actions
-- Cloud deployment
+- Production monitoring and deployment automation
 
 ## GitHub Repository
 
