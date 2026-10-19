@@ -194,14 +194,15 @@ Keep `.env` and all credentials out of source control. Use synthetic data for de
 
 ## Production Deployment
 
-The backend is deployed on Render.
+The application is deployed on Render, with a React frontend and a Spring Boot backend.
 
-- **Production base URL:** https://mortgage-los.onrender.com
+- **Frontend:** https://mortgage-los-frontend.onrender.com
+- **Backend base URL:** https://mortgage-los.onrender.com
 - **Loan API:** https://mortgage-los.onrender.com/api/loans
 - **Swagger UI:** https://mortgage-los.onrender.com/swagger-ui/index.html
 - **OpenAPI specification:** https://mortgage-los.onrender.com/v3/api-docs
 
-The production loan-list endpoint has been verified to return HTTP 200 with paginated JSON data. The Swagger UI and OpenAPI specification have also been verified to return HTTP 200.
+The production loan-list endpoint has been verified to return HTTP 200 with paginated JSON data. The frontend has been verified to connect to the backend and display loan records. Loan creation, status updates, persistence after refresh, search, status filters, and the EMI calculation API have also been tested successfully.
 
 **Note:** Opening the production base URL may display a Spring Boot Whitelabel 404 page because no homepage is mapped to `/`. Use the Loan API endpoint or Swagger UI to interact with the application.
 
