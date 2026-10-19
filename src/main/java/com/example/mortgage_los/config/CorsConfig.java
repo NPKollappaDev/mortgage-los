@@ -1,3 +1,4 @@
+
 package com.example.mortgage_los.config;
 
 import org.springframework.context.annotation.Bean;
@@ -16,7 +17,8 @@ public class CorsConfig {
                 registry.addMapping("/api/**")
                         .allowedOrigins(
                                 "http://localhost:5173",
-                                "http://127.0.0.1:5173")
+                                "http://127.0.0.1:5173",
+                                "https://mortgage-los-frontend.onrender.com")
                         .allowedMethods(
                                 "GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS")
                         .allowedHeaders("*");
