@@ -15,13 +15,14 @@ public class CorsConfig {
             @Override
             public void addCorsMappings(CorsRegistry registry) {
                 registry.addMapping("/api/**")
-                        .allowedOrigins(
+                        .allowedOriginPatterns(
                                 "http://localhost:5173",
                                 "http://127.0.0.1:5173",
                                 "https://mortgage-los-frontend.onrender.com")
                         .allowedMethods(
                                 "GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS")
-                        .allowedHeaders("*");
+                        .allowedHeaders("*")
+                        .maxAge(1800);
             }
         };
     }
